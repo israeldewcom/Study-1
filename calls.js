@@ -125,6 +125,8 @@
 .sa-t .hd{position:absolute;right:8px;top:8px;font-size:1.3rem;animation:saBounce 1s infinite}
 .sa-t.spk{box-shadow:inset 0 0 0 3px #4ADE9B}
 .sa-grid.duo .sa-t.me .nm{display:none}
+.sa-grid.duo .sa-t.me.solo{inset:0;width:auto;height:auto;border-radius:0;border:0;box-shadow:none;cursor:default}
+.sa-grid.duo .sa-t.me.solo .nm{display:flex}
 .sa-wait{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 12px #000}
 .sa-wait b{display:block;font-size:1.3rem}.sa-wait span{opacity:.85;font-size:.95rem}
 .sa-ban{position:absolute;left:12px;right:12px;top:calc(72px + env(safe-area-inset-top,0px));z-index:8;padding:11px 14px;border-radius:16px;background:rgba(255,227,71,.96);color:#15152B;font-weight:700;font-size:.85rem;text-align:center;display:none}
@@ -453,11 +455,13 @@
   }
   function applyEncodings() {
     const n = C.links.size + 1;
-    const bitrate = n <= 2 ? 900000 : n <= 4 ? 450000 : 250000, scale = n <= 2 ? 1 : n <= 4 ? 1.5 : 2, fps = n <= 2 ? 24 : n <= 4 ? 20 : 15;
+    let bitrate = n <= 2 ? 900000 : n <= 4 ? 450000 : 250000, scale = n <= 2 ? 1 : n <= 4 ? 1.5 : 2, fps = n <= 2 ? 24 : n <= 4 ? 20 : 15;
+    // Weak network: send a smaller, calmer picture so it stays sharp instead of turning into blocks.
+    if (C.quality <= 2) { scale = Math.max(scale, 2); fps = Math.min(fps, 15); bitrate = Math.min(bitrate, 300000); }
     for (const l of C.links.values()) {
       try {
         const s = l.vt.sender; if (!s.track) continue; const p = s.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-        p.encodings[0].maxBitrate = C.quality <= 1 ? Math.min(bitrate, 150000) : bitrate; p.encodings[0].scaleResolutionDownBy = scale; p.encodings[0].maxFramerate = fps;
+        p.encodings[0].maxBitrate = C.quality <= 1 ? Math.min(bitrate, 200000) : bitrate; try { p.degradationPreference = 'maintain-resolution'; } catch (_) {} p.encodings[0].scaleResolutionDownBy = scale; p.encodings[0].maxFramerate = fps;
         s.setParameters(p).catch(() => {});
       } catch (_) {}
     }
@@ -588,15 +592,17 @@
     } else if (n === 1) {
       grid.classList.add('duo'); const r = remote[0].el; r.classList.remove('big', 'odd'); grid.appendChild(r); grid.appendChild(meT); enablePip(meT);
     } else if (n === 0) {
-      grid.classList.add('duo'); meT.classList.remove('big'); grid.appendChild(meT); meT.style.cssText = 'inset:0;width:auto;height:auto;border-radius:0;right:auto;bottom:auto';
+      grid.classList.add('duo'); meT.classList.remove('big'); grid.appendChild(meT);
     } else {
       const all = [...remote.map((r) => r.el), meT]; const total = all.length;
       const cols = total <= 2 ? (wide ? 2 : 1) : total <= 4 ? 2 : total <= 6 ? (wide ? 3 : 2) : (wide ? 4 : 2);
       grid.classList.add('cols' + cols);
       all.forEach((e, i) => { e.classList.remove('big'); e.classList.toggle('odd', cols === 2 && total % 2 === 1 && i === total - 1); grid.appendChild(e); });
     }
-    if (!(grid.classList.contains('duo') && n === 1)) { meT.style.cssText = n === 0 ? meT.style.cssText : ''; }
-    if (n !== 0 && !(grid.classList.contains('duo'))) meT.style.cssText = '';
+    // Alone in the call: my camera fills the screen. As soon as someone joins, it shrinks to the small corner window.
+    meT.classList.toggle('solo', n === 0);
+    // Only the corner window (1 other person) may keep the spot the user dragged it to; every other layout starts clean.
+    if (!(grid.classList.contains('duo') && n === 1)) meT.style.cssText = '';
     paintWait(); paintBar(); paintSub(); if (C.panel === 'people') renderPeople();
   }
   function paintWait() {
@@ -764,7 +770,8 @@
     const call = C.call; if (!call) return; const url = `${(SAC().shareUrl || location.origin)}/?meet=${call.code.replace(/-/g, '')}`;
     const text = `Join my Study Arena call: ${call.title}\nCode: ${call.code}\n${url}`;
     ask({ title: 'Invite people', body: `Share this code or link. Up to ${C.maxPeers} people can be in the call.`, code: call.code, buttons: [
-      { label: 'Share on WhatsApp', icon: I.chat, fn: () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener') },
+      { label: 'Share on WhatsApp', icon: I.chat, fn: () => (window.waOpen ? window.waOpen(text, false) : window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')) },
+      { label: 'Share on WhatsApp Business', icon: I.chat, fn: () => (window.waOpen ? window.waOpen(text, true) : window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')) },
       { label: 'Copy link', icon: I.link, fn: () => { try { navigator.clipboard.writeText(text); toast('Copied', 'ok'); } catch (_) { toast(call.code); } } },
     ] });
   }
