@@ -1,11 +1,12 @@
 /* Study Arena service worker.
    Change VERSION on every release so installed apps pick up the new files. */
-const VERSION = 'sa-v7';
-const SHELL = ['./', './studyarena-v2.html', './sa-manifest.json', './icon-192-1.png', './icon-512-1.png', './favicon-32.png', './og.png'];
+const VERSION = 'sa-v8';
+const SHELL = ['./', './index.html', './sa-manifest.json', './arena3.css', './arena3.js', './calls.js', './icon-192-1.png', './icon-512-1.png', './favicon-32.png'];
 
 self.addEventListener('install', (e) => {
   // Do not skipWaiting here: the page asks for it, so nobody loses a quiz in progress.
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}));
+  // One missing file must not cancel the whole precache (addAll is all-or-nothing), so each file is added on its own.
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
 });
 
 self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
@@ -27,7 +28,7 @@ async function networkFirst(req) {
     if (res && res.ok) cache.put(req, res.clone());
     return res;
   } catch (_) {
-    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./studyarena-v2.html')) || (await cache.match('./')) ||
+    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html')) || (await cache.match('./')) ||
       new Response('You are offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
 }
