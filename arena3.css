@@ -1,0 +1,285 @@
+/* =============================================================================
+   STUDY ARENA 3.0: design layer (arena3.css)
+   Loads AFTER the existing styles. It adds tokens, a desktop sidebar shell, the mobile "More" drawer and the
+   components used by the new Wallet, Market, Ledger and Revenue screens. It does not remove any existing rule.
+   Switch the whole layer off by adding  window.A3_CONFIG = { shell:false }  before arena3.js.
+============================================================================= */
+
+/* ---------- 1. Design tokens (light) ---------- */
+:root{
+  --a3-primary:#5149F6; --a3-primary-deep:#3831C8; --a3-accent:#916BFF; --a3-success:#16C6A4;
+  --a3-ok:#0F9F7E; --a3-warn:#B7791F; --a3-err:#D1405A; --a3-info:#3B73E6;
+  --a3-ok-bg:#E3F7F1; --a3-warn-bg:#FDF1DC; --a3-err-bg:#FCE7EB; --a3-info-bg:#E6EEFF; --a3-mute-bg:#EEF0F8;
+  --a3-bg:#F7F8FC; --a3-surface:#FFFFFF; --a3-surface-2:#F0F1F8; --a3-elevated:#FFFFFF;
+  --a3-text:#171B32;
+  --a3-text-2:#5F6780;           /* spec says #737B92; darkened a little so small text passes WCAG AA (4.5:1) */
+  --a3-border:#E8EAF2;
+  --a3-active-bg:#EEEFFF; --a3-active-fg:#3831C8;
+  --a3-r-sm:8px; --a3-r-md:14px; --a3-r-lg:20px; --a3-r-xl:26px;
+  --a3-sp-1:4px; --a3-sp-2:8px; --a3-sp-3:12px; --a3-sp-4:16px; --a3-sp-5:20px; --a3-sp-6:24px; --a3-sp-8:32px;
+  --a3-shadow:0 4px 18px rgba(20,25,60,.05);
+  --a3-shadow-hover:0 10px 28px rgba(20,25,60,.10);
+  --a3-fast:160ms; --a3-normal:220ms; --a3-slow:520ms;
+  --a3-ease:cubic-bezier(.2,.8,.2,1);
+  --a3-z-nav:40; --a3-z-top:45; --a3-z-drawer:85; --a3-z-modal:95;
+  --a3-side:248px; --a3-rail:76px; --a3-top:68px;
+  --a3-font-head:'Manrope','Inter',system-ui,sans-serif;
+  /* keep the older variables in step with the new palette */
+  --paper:#F7F8FC; --line:#E8EAF2; --ink:#171B32;
+}
+:root[data-theme="dark"]{
+  --a3-primary:#8278FF; --a3-primary-deep:#C9CCFF;
+  --a3-ok:#5EE0BF; --a3-warn:#F2BE6B; --a3-err:#FF8DA0; --a3-info:#8DB4FF;
+  --a3-ok-bg:rgba(22,198,164,.14); --a3-warn-bg:rgba(233,162,59,.14); --a3-err-bg:rgba(232,93,117,.15); --a3-info-bg:rgba(79,140,255,.15); --a3-mute-bg:rgba(255,255,255,.07);
+  --a3-bg:#0D1020; --a3-surface:#151A30; --a3-surface-2:#1C2340; --a3-elevated:#1C2340;
+  --a3-text:#F5F6FF; --a3-text-2:#A5ADC8; --a3-border:#29314F;
+  --a3-active-bg:rgba(130,120,255,.18); --a3-active-fg:#D6D9FF;
+  --a3-shadow:0 8px 28px rgba(0,0,0,.22); --a3-shadow-hover:0 14px 34px rgba(0,0,0,.32);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --a3-primary:#8278FF; --a3-primary-deep:#C9CCFF;
+    --a3-ok:#5EE0BF; --a3-warn:#F2BE6B; --a3-err:#FF8DA0; --a3-info:#8DB4FF;
+    --a3-ok-bg:rgba(22,198,164,.14); --a3-warn-bg:rgba(233,162,59,.14); --a3-err-bg:rgba(232,93,117,.15); --a3-info-bg:rgba(79,140,255,.15); --a3-mute-bg:rgba(255,255,255,.07);
+    --a3-bg:#0D1020; --a3-surface:#151A30; --a3-surface-2:#1C2340; --a3-elevated:#1C2340;
+    --a3-text:#F5F6FF; --a3-text-2:#A5ADC8; --a3-border:#29314F;
+    --a3-active-bg:rgba(130,120,255,.18); --a3-active-fg:#D6D9FF;
+    --a3-shadow:0 8px 28px rgba(0,0,0,.22); --a3-shadow-hover:0 14px 34px rgba(0,0,0,.32);
+  }
+}
+
+/* ---------- 2. Light polish for existing components (tokens only, no layout change) ---------- */
+#app .panel{border:1px solid var(--a3-border);box-shadow:var(--a3-shadow);border-radius:var(--a3-r-lg)}
+.btn{transition:transform var(--a3-fast) var(--a3-ease),box-shadow var(--a3-fast),background var(--a3-fast)}
+:focus-visible{outline-color:var(--a3-primary)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ---------- 3. Application shell ---------- */
+/* Desktop and tablet: the bottom bar becomes a left sidebar. Phones keep the bottom bar. */
+@media (min-width:768px){
+  body.a3-shell{--a3-w:var(--a3-side)}
+  body.a3-shell.a3-rail{--a3-w:var(--a3-rail)}
+  body.a3-shell #app{padding-left:var(--a3-w)!important;padding-bottom:0!important;transition:padding-left var(--a3-normal) var(--a3-ease)}
+  body.a3-shell .tabbar{
+    position:fixed!important;inset:0 auto 0 0!important;width:var(--a3-w)!important;height:100vh;
+    display:flex!important;flex-direction:column!important;align-items:stretch;gap:4px!important;
+    padding:calc(14px + var(--safe-t)) 12px calc(14px + var(--safe-b))!important;
+    border-radius:0!important;border:0!important;border-right:1px solid var(--a3-border)!important;
+    background:var(--a3-surface)!important;box-shadow:none!important;overflow-y:auto;overflow-x:hidden;
+    z-index:var(--a3-z-nav)!important;transition:width var(--a3-normal) var(--a3-ease);backdrop-filter:none!important;
+  }
+  body.a3-shell .tab{
+    display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;
+    min-height:44px;padding:0 12px!important;border-radius:12px!important;font-size:.92rem!important;font-weight:600;letter-spacing:0;
+    background:transparent!important;color:var(--a3-text-2)!important;box-shadow:none!important;white-space:nowrap;
+    transition:background var(--a3-fast),color var(--a3-fast);
+  }
+  body.a3-shell .tab svg{width:22px!important;height:22px!important;flex:none;animation:none!important}
+  body.a3-shell .tab:hover{background:var(--a3-surface-2)!important;color:var(--a3-text)!important}
+  body.a3-shell .tab.on{background:var(--a3-active-bg)!important;color:var(--a3-active-fg)!important}
+  body.a3-shell .tab.on::before{display:none}
+  body.a3-shell.a3-rail .tab{font-size:0!important;justify-content:center;padding:0!important;gap:0}
+  body.a3-shell.a3-rail .a3-brand b,body.a3-shell.a3-rail .a3-sep{display:none}
+  body.a3-shell.a3-rail .a3-brand{justify-content:center;padding:0 0 8px}
+  body.a3-shell.a3-rail .a3-collapse{display:none}
+  body.a3-shell.a3-rail .a3-side-foot{flex-direction:column}
+  body.a3-shell.a3-rail .a3-side-foot .tab{width:100%}
+
+  html body.a3-shell .tabbar::before{content:none!important;display:none!important}
+  .a3-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;color:var(--a3-text);font-family:var(--a3-font-head);font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+  .a3-brand svg{width:30px;height:30px;flex:none}
+  .a3-brand b{flex:1;white-space:nowrap}
+  .a3-collapse{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--a3-text-2)}
+  .a3-collapse:hover{background:var(--a3-surface-2);color:var(--a3-text)}
+  .a3-sep{margin:10px 12px 4px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a3-text-2);opacity:.8}
+  .a3-side-foot{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid var(--a3-border)}
+
+  /* top bar: slim, sticky, still brand violet so the existing white icons stay visible */
+  body.a3-shell .appbar{
+    position:sticky!important;top:0;z-index:var(--a3-z-top);height:var(--a3-top);padding:0!important;border-radius:0!important;
+    display:flex;align-items:center;background:linear-gradient(90deg,#4A42E8,#6B5CF8)!important;
+  }
+  body.a3-shell .appbar::after{display:none}
+  body.a3-shell .appbar .wrap{max-width:1440px;padding:0 32px;gap:14px}
+  body.a3-shell .pull{margin-top:0!important;padding-top:24px}
+  body.a3-shell #app .wrap{max-width:1440px}
+  body.a3-shell #app .pull.wrap{padding-left:32px;padding-right:32px}
+  body.a3-shell .a3-searchbtn{display:flex}
+}
+.a3-searchbtn{display:none;flex:1;max-width:460px;margin:0 auto 0 8px;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.16);color:rgba(255,255,255,.88);font-size:.9rem;text-align:left;border:1px solid rgba(255,255,255,.22);transition:background var(--a3-fast)}
+.a3-searchbtn:hover{background:rgba(255,255,255,.24)}
+.a3-searchbtn kbd{margin-left:auto;font:600 .72rem/1 var(--font);padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.18)}
+.a3-searchbtn svg{width:18px;height:18px;flex:none}
+.a3-pill{display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:.8rem;white-space:nowrap;border:1px solid rgba(255,255,255,.22)}
+.a3-pill.show{display:inline-flex}
+.a3-themebtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.a3-themebtn:hover{background:rgba(255,255,255,.24)}
+.a3-themebtn svg{width:20px;height:20px}
+
+/* ---------- 4. Phone: five-item bottom bar + More drawer ---------- */
+@media (max-width:767.98px){
+  body.a3-shell.a3-more .tabbar{grid-template-columns:repeat(5,1fr)!important}
+  body.a3-shell.a3-more .tabbar .tab[data-tab="learn"],
+  body.a3-shell.a3-more .tabbar .tab[data-tab="progress"],
+  body.a3-shell.a3-more .tabbar .tab[data-tab="me"],
+  body.a3-shell.a3-more .tabbar .tab[data-tab="board"]{display:none!important}
+  body.a3-shell .tabbar .a3-brand,body.a3-shell .tabbar .a3-sep,body.a3-shell .tabbar .a3-side-foot{display:none!important}
+  body.a3-shell .tab{font-size:.7rem!important;min-height:48px}
+}
+@media (min-width:768px){ body.a3-shell .tabbar .a3-moretab{display:none!important} }
+@media (max-width:767.98px){ .a3-desk,.a3-themebtn,.a3-pill{display:none!important} }
+.a3-drawer-ov{position:fixed;inset:0;z-index:var(--a3-z-drawer);background:rgba(13,16,32,.55);display:flex;align-items:flex-end;justify-content:center;animation:a3fade var(--a3-normal) var(--a3-ease)}
+.a3-drawer{width:100%;max-width:520px;background:var(--a3-surface);color:var(--a3-text);border-radius:var(--a3-r-xl) var(--a3-r-xl) 0 0;padding:10px 16px calc(20px + var(--safe-b));animation:a3up var(--a3-normal) var(--a3-ease)}
+.a3-drawer::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--a3-border);margin:0 auto 14px}
+.a3-drawer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.a3-drawer-grid button{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:var(--a3-r-md);background:var(--a3-surface-2);color:var(--a3-text);font-weight:700;font-size:.8rem;min-height:84px}
+.a3-drawer-grid button svg{width:24px;height:24px;color:var(--a3-primary)}
+.a3-drawer-grid button:active{transform:scale(.97)}
+
+/* ---------- 5. Components ---------- */
+.a3-screen{background:var(--a3-bg)!important;color:var(--a3-text)}
+.a3-top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--a3-bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--a3-border);padding:calc(10px + var(--safe-t)) 0 10px}
+.a3-top .a3-in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+.a3-top h2{font-family:var(--a3-font-head);font-size:1.15rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3-x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--a3-surface-2);color:var(--a3-text);flex:none}
+.a3-x:hover{background:var(--a3-border)}
+.a3-wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.a3-h1{font-family:var(--a3-font-head);font-size:1.75rem;letter-spacing:-.03em;line-height:1.12}
+.a3-h2{font-family:var(--a3-font-head);font-size:1.25rem;letter-spacing:-.02em;margin:0 0 12px}
+.a3-sub{color:var(--a3-text-2);font-size:.92rem}
+.a3-sec{margin-top:28px}
+.a3-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.a3-sec-h .a3-h2{margin:0}
+.a3-card{background:var(--a3-surface);border:1px solid var(--a3-border);border-radius:var(--a3-r-lg);box-shadow:var(--a3-shadow);padding:var(--a3-sp-5);color:var(--a3-text)}
+.a3-card.hover{transition:transform var(--a3-normal) var(--a3-ease),box-shadow var(--a3-normal)}
+.a3-card.hover:hover{transform:translateY(-2px);box-shadow:var(--a3-shadow-hover)}
+.a3-grid{display:grid;gap:14px}
+.a3-grid.c2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.a3-grid.c3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.a3-grid.c4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.a3-stat{display:grid;gap:4px}
+.a3-stat span{font-size:.78rem;font-weight:600;color:var(--a3-text-2)}
+.a3-stat b{font-family:var(--a3-font-head);font-size:1.5rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.a3-stat small{font-size:.78rem;color:var(--a3-text-2)}
+.a3-num{font-variant-numeric:tabular-nums}
+.a3-row{display:flex;align-items:center;gap:12px}
+.a3-row.wrap{flex-wrap:wrap}
+.a3-grow{flex:1;min-width:0}
+.a3-muted{color:var(--a3-text-2)}
+.a3-clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:.92rem;background:var(--a3-primary);color:#fff;transition:transform var(--a3-fast) var(--a3-ease),background var(--a3-fast),opacity var(--a3-fast);white-space:nowrap}
+.a3-btn:hover{background:var(--a3-primary-deep);color:#fff}
+:root[data-theme="dark"] .a3-btn:hover{background:#9A91FF;color:#10152D}
+.a3-btn:active{transform:scale(.97)}
+.a3-btn.soft{background:var(--a3-active-bg);color:var(--a3-active-fg)}
+.a3-btn.soft:hover{background:var(--a3-surface-2);color:var(--a3-text)}
+.a3-btn.ghost{background:transparent;color:var(--a3-text);border:1px solid var(--a3-border)}
+.a3-btn.ghost:hover{background:var(--a3-surface-2);color:var(--a3-text)}
+.a3-btn.danger{background:var(--a3-err-bg);color:var(--a3-err)}
+.a3-btn.ok{background:var(--a3-ok-bg);color:var(--a3-ok)}
+.a3-btn.sm{min-height:36px;padding:0 14px;font-size:.84rem}
+.a3-btn[disabled]{opacity:.55;pointer-events:none}
+.a3-badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--a3-mute-bg);color:var(--a3-text-2);white-space:nowrap}
+.a3-badge.ok{background:var(--a3-ok-bg);color:var(--a3-ok)}
+.a3-badge.warn{background:var(--a3-warn-bg);color:var(--a3-warn)}
+.a3-badge.err{background:var(--a3-err-bg);color:var(--a3-err)}
+.a3-badge.info{background:var(--a3-info-bg);color:var(--a3-info)}
+.a3-chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--a3-border);background:var(--a3-surface);color:var(--a3-text);font-weight:600;font-size:.84rem;white-space:nowrap}
+.a3-chip.on{background:var(--a3-primary);border-color:var(--a3-primary);color:#fff}
+.a3-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.a3-chips::-webkit-scrollbar{display:none}
+.a3-input{width:100%;min-height:46px;padding:0 14px;border-radius:var(--a3-r-md);border:1px solid var(--a3-border);background:var(--a3-surface);color:var(--a3-text);font-size:1rem}
+textarea.a3-input{padding:12px 14px;min-height:96px;resize:vertical;font-family:inherit}
+.a3-input:focus{outline:2px solid var(--a3-primary);outline-offset:1px;border-color:transparent}
+.a3-label{display:block;font-size:.8rem;font-weight:700;margin:0 0 6px;color:var(--a3-text)}
+.a3-field{margin-bottom:14px}
+.a3-scroller{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.a3-scroller>*{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+.a3-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.a3-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--a3-text-2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--a3-border)}
+.a3-table td{padding:11px 10px;border-bottom:1px solid var(--a3-border);vertical-align:middle}
+.a3-table td.r,.a3-table th.r{text-align:right}
+.a3-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.a3-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--a3-surface-2);width:max-content;max-width:100%;overflow-x:auto}
+.a3-tabs button{height:36px;padding:0 16px;border-radius:999px;font-weight:700;font-size:.85rem;color:var(--a3-text-2);white-space:nowrap}
+.a3-tabs button.on{background:var(--a3-surface);color:var(--a3-text);box-shadow:var(--a3-shadow)}
+
+/* course card */
+.a3-course{display:flex;flex-direction:column;overflow:hidden;padding:0;cursor:pointer;text-align:left}
+.a3-course .th{height:104px;display:grid;place-items:center;color:#fff;font-family:var(--a3-font-head);font-weight:800;font-size:2rem;letter-spacing:-.03em;position:relative}
+.a3-course .th .pr{position:absolute;top:10px;right:10px;font-size:.78rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#171B32;font-weight:800;font-family:var(--font)}
+.a3-course .bd{padding:14px 16px 16px;display:grid;gap:8px;flex:1}
+.a3-course h3{font-size:1rem;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a3-course .mt{font-size:.8rem;color:var(--a3-text-2)}
+.a3-stars{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;color:var(--a3-text)}
+.a3-stars i{font-style:normal;color:#F2B01E;letter-spacing:1px}
+.a3-stars em{font-style:normal;color:var(--a3-text-2);font-weight:600}
+.a3-centre{display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer}
+.a3-av{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--a3-primary),var(--a3-accent));color:#fff;display:grid;place-items:center;font-weight:800;flex:none;overflow:hidden}
+.a3-av img{width:100%;height:100%;object-fit:cover}
+
+/* skeleton, empty and error states */
+.a3-skel{border-radius:12px;background:linear-gradient(90deg,var(--a3-surface-2) 25%,var(--a3-border) 50%,var(--a3-surface-2) 75%);background-size:200% 100%;animation:a3sh 1.3s infinite}
+.a3-state{display:grid;justify-items:center;gap:10px;text-align:center;padding:36px 16px;color:var(--a3-text-2)}
+.a3-state .ic{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--a3-active-bg);color:var(--a3-primary);font-size:1.5rem}
+.a3-state b{color:var(--a3-text);font-size:1.02rem}
+.a3-state.err .ic{background:var(--a3-err-bg);color:var(--a3-err)}
+
+/* progress ring + bars */
+.a3-ring{position:relative;width:132px;height:132px;flex:none}
+.a3-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.a3-ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.a3-ring .bg{stroke:var(--a3-surface-2)}
+.a3-ring .fg{stroke:var(--a3-primary);transition:stroke-dashoffset var(--a3-slow) var(--a3-ease)}
+.a3-ring .tx{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--a3-font-head);font-weight:800;font-size:1.35rem}
+.a3-bar{height:8px;border-radius:8px;background:var(--a3-surface-2);overflow:hidden}
+.a3-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--a3-primary),var(--a3-accent));transition:width var(--a3-slow) var(--a3-ease)}
+.a3-chart{width:100%;height:170px;display:block}
+.a3-chart .bar{fill:var(--a3-primary);transition:opacity var(--a3-fast)}
+.a3-chart .bar2{fill:var(--a3-accent)}
+.a3-chart .bar3{fill:var(--a3-success)}
+.a3-chart .ax{stroke:var(--a3-border);stroke-width:1}
+.a3-chart text{fill:var(--a3-text-2);font-size:10px;font-family:var(--font)}
+.a3-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--a3-text-2);margin-top:8px}
+.a3-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* sheet / modal */
+.a3-ov{position:fixed;inset:0;z-index:var(--a3-z-modal);background:rgba(13,16,32,.6);display:flex;align-items:flex-end;justify-content:center;animation:a3fade var(--a3-normal) var(--a3-ease)}
+.a3-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--a3-surface);color:var(--a3-text);border-radius:var(--a3-r-xl) var(--a3-r-xl) 0 0;padding:22px 20px calc(22px + var(--safe-b));animation:a3up var(--a3-normal) var(--a3-ease);position:relative}
+.a3-sheet.wide{max-width:640px}
+.a3-sheet h3{font-family:var(--a3-font-head);font-size:1.2rem;letter-spacing:-.02em;margin:0 40px 6px 0}
+@media (min-width:600px){.a3-ov{align-items:center}.a3-sheet{border-radius:var(--a3-r-xl)}}
+.a3-sheet .a3-close{position:absolute;top:14px;right:14px}
+.a3-starin{display:flex;gap:6px}
+.a3-starin button{width:44px;height:44px;border-radius:12px;font-size:1.6rem;line-height:1;color:var(--a3-border);background:var(--a3-surface-2)}
+.a3-starin button.on{color:#F2B01E}
+.a3-note{padding:12px 14px;border-radius:var(--a3-r-md);font-size:.86rem;background:var(--a3-info-bg);color:var(--a3-text)}
+.a3-note.warn{background:var(--a3-warn-bg)}
+.a3-note.err{background:var(--a3-err-bg)}
+.a3-receipt{border:1px dashed var(--a3-border);border-radius:var(--a3-r-md);padding:16px;display:grid;gap:8px}
+.a3-receipt .big{font-family:var(--a3-font-head);font-size:2rem;font-weight:800;letter-spacing:-.03em}
+.a3-receipt dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.88rem;margin:0}
+.a3-receipt dt{color:var(--a3-text-2)}
+.a3-receipt dd{margin:0;text-align:right;word-break:break-all}
+.a3-hero{border-radius:var(--a3-r-xl);padding:24px;color:#fff;background:linear-gradient(135deg,#4A42E8,#7B62FA 60%,#916BFF);position:relative;overflow:hidden}
+.a3-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
+.a3-hero>*{position:relative;z-index:1}
+.a3-hero .a3-input{background:rgba(255,255,255,.96);color:#171B32;border:0}
+
+@keyframes a3fade{from{opacity:0}to{opacity:1}}
+@keyframes a3up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes a3sh{to{background-position:-200% 0}}
+@keyframes a3in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.a3-in-anim>*{animation:a3in var(--a3-normal) var(--a3-ease) both}
+.a3-in-anim>*:nth-child(2){animation-delay:40ms}.a3-in-anim>*:nth-child(3){animation-delay:80ms}.a3-in-anim>*:nth-child(4){animation-delay:120ms}
+
+@media print{
+  body.a3-printing>*:not(.a3-ov){display:none!important}
+  body.a3-printing .a3-ov{position:static;background:none;display:block}
+  body.a3-printing .a3-sheet{box-shadow:none;max-height:none;overflow:visible;padding:0;max-width:none}
+  body.a3-printing .a3-noprint{display:none!important}
+}
+html.lite .a3-card.hover:hover{transform:none}
+html.lite .a3-in-anim>*{animation:none}
