@@ -1,5 +1,5 @@
 /* =============================================================================
-   STUDY ARENA 3.0: experience layer (arena3.js)
+   CHANGEX ARENA 3.0: experience layer (arena3.js)
    Plain JavaScript, no framework, no build step. Loads AFTER the main script in index.html and talks to the
    app only through the bridge it already exposes (window.SAC: api, toast, base, user, token).
    Adds: desktop sidebar + top bar controls, phone "More" drawer, theme button, Wallet, Marketplace, Centre
@@ -176,7 +176,7 @@
     var rows = d.rows || [];
     b.innerHTML =
       '<div class="a3-in-anim">' +
-      '<div class="a3-hero"><div class="a3-row wrap"><div class="a3-grow"><div style="opacity:.85;font-size:.82rem;font-weight:700">Study Arena pass</div>' +
+      '<div class="a3-hero"><div class="a3-row wrap"><div class="a3-grow"><div style="opacity:.85;font-size:.82rem;font-weight:700">ChangeX Arena pass</div>' +
       '<div class="a3-h1" style="margin:4px 0 6px">' + (sub.active ? 'Active' : 'No active pass') + '</div>' +
       '<div style="opacity:.9;font-size:.92rem">' + (sub.active ? 'Unlimited practice until ' + fdate(sub.until) + ' (' + sub.daysLeft + ' day' + (sub.daysLeft === 1 ? '' : 's') + ' left)' + (sub.expiringSoon ? '. Renew soon so you do not lose access.' : '') : 'Free questions are limited. A pass unlocks every exam and the AI tutor.') + '</div>' +
       (sub.active ? '<div class="a3-bar" style="margin-top:14px;background:rgba(255,255,255,.25)"><i style="width:' + pct + '%;background:#fff"></i></div>' : '') +
@@ -186,7 +186,7 @@
       '<div class="a3-card a3-stat"><span>Refunded</span><b data-cu="' + (s.refundedNaira || 0) + '">' + naira(0) + '</b><small>Returned to you</small></div>' +
       '<div class="a3-card a3-stat"><span>Purchases</span><b data-cu="' + (s.purchases || 0) + '" data-plain="1">0</b><small>Passes and centre items</small></div>' +
       '</div>' +
-      '<div class="a3-note" style="margin-top:14px">Centre purchases can be refunded within <b>' + esc(pol.refundWindowDays) + ' days</b> if you have finished no more than <b>' + esc(pol.refundMaxProgressPercent) + '%</b> of a course. Study Arena passes are not refundable in the app. Nothing is charged automatically: passes never renew by themselves.</div>' +
+      '<div class="a3-note" style="margin-top:14px">Centre purchases can be refunded within <b>' + esc(pol.refundWindowDays) + ' days</b> if you have finished no more than <b>' + esc(pol.refundMaxProgressPercent) + '%</b> of a course. ChangeX Arena passes are not refundable in the app. Nothing is charged automatically: passes never renew by themselves.</div>' +
       '<div class="a3-sec"><div class="a3-sec-h"><h3 class="a3-h2">Payment history</h3></div>' +
       (rows.length ? '<div class="a3-grid">' + rows.map(walletRow).join('') + '</div>' : emptyState('₦', 'No payments yet', 'When you buy a pass or a centre course, it shows up here with its receipt.', '<button class="a3-btn" type="button" data-a3-act="market">Browse the marketplace</button>')) +
       '</div></div>';
@@ -199,7 +199,7 @@
     if (r.receipt) act.push('<button class="a3-btn ghost sm" type="button" data-a3-act="receipt" data-ref="' + esc(r.reference) + '" data-src="' + esc(r.source) + '">Receipt</button>');
     if (r.canReview) act.push('<button class="a3-btn soft sm" type="button" data-a3-act="review" data-id="' + esc(r.courseId) + '" data-t="' + esc(r.title) + '">Rate course</button>');
     if (r.canRefund) act.push('<button class="a3-btn ghost sm" type="button" data-a3-act="refund" data-ref="' + esc(r.reference) + '" data-t="' + esc(r.title) + '" data-amt="' + esc(r.amountNaira) + '">Request refund</button>');
-    var note = r.refund && r.refund.adminNote ? '<div class="a3-sub" style="margin-top:6px">Study Arena: ' + esc(r.refund.adminNote) + '</div>' : '';
+    var note = r.refund && r.refund.adminNote ? '<div class="a3-sub" style="margin-top:6px">ChangeX Arena: ' + esc(r.refund.adminNote) + '</div>' : '';
     return '<div class="a3-card"><div class="a3-row wrap"><div class="a3-grow"><b class="a3-clip" style="display:block">' + esc(r.title) + '</b>' +
       '<div class="a3-sub">' + esc([r.centre, fdate(r.paidAt || r.date), '…' + String(r.reference).slice(-6)].filter(Boolean).join(' · ')) + '</div></div>' +
       '<div style="text-align:right"><b class="a3-num">' + naira(r.amountNaira) + '</b><div style="margin-top:4px"><span class="a3-badge ' + st[0] + '">' + esc(st[1]) + '</span></div></div></div>' + note +
@@ -210,7 +210,7 @@
     var s = sheet('<h3>Receipt</h3><div style="margin-top:14px">' + skel(2, 70) + '</div>', { wide: true });
     api(path).then(function (r) {
       var line = function (k, v) { return v ? '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>' : ''; };
-      $('div', s.box).outerHTML = '<div class="a3-receipt"><div class="a3-sub">Study Arena · Receipt ' + esc(r.receiptNo) + '</div><div class="big">' + naira(r.amountNaira) + '</div><dl>' +
+      $('div', s.box).outerHTML = '<div class="a3-receipt"><div class="a3-sub">ChangeX Arena · Receipt ' + esc(r.receiptNo) + '</div><div class="big">' + naira(r.amountNaira) + '</div><dl>' +
         line('For', r.description) + line('Centre', r.centre) + line('Date', fdate(r.paidAt)) + line('Access until', r.accessEnds ? fdate(r.accessEnds) : '') +
         (r.promoCode ? line('Promo code', r.promoCode + ' (' + r.discountPercent + '% off)') : '') + line('Reference', r.reference) + line('Status', r.status === 'REFUNDED' ? 'Refunded' : 'Paid') + line('Issued by', r.issuedBy) +
         '</dl></div><div class="a3-row a3-noprint" style="margin-top:16px"><button class="a3-btn a3-grow" type="button" data-a3-print>Print or save as PDF</button></div>';
@@ -368,10 +368,10 @@
     var st = function (label, key, sub) { return '<div class="a3-card a3-stat"><span>' + label + '</span><b data-cu="' + bl[key] + '">' + naira(0) + '</b><small>' + sub + '</small></div>'; };
     var sel = LG.centres.length > 1 ? '<select class="a3-input" style="max-width:320px;margin-bottom:14px" aria-label="Centre" data-a3-centre>' + LG.centres.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === LG.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>' : '';
     b.innerHTML = '<div class="a3-in-anim">' + sel +
-      '<div class="a3-row wrap"><div class="a3-grow"><h1 class="a3-h1">' + esc(d.centre.name) + '</h1><div class="a3-sub">Study Arena keeps ' + esc(d.centre.commissionPercent) + '% of each sale. You keep the rest.</div></div>' +
+      '<div class="a3-row wrap"><div class="a3-grow"><h1 class="a3-h1">' + esc(d.centre.name) + '</h1><div class="a3-sub">ChangeX Arena keeps ' + esc(d.centre.commissionPercent) + '% of each sale. You keep the rest.</div></div>' +
       '<button class="a3-btn soft" type="button" data-a3-act="ledger-csv">Download CSV</button><button class="a3-btn ghost" type="button" data-a3-act="open-centre" data-id="' + esc(d.centre.id) + '">Request payout</button></div>' +
-      '<div class="a3-grid c4" style="margin-top:16px">' + st('Withdrawable', 'withdrawableNaira', 'Available minus holds') + st('Available', 'availableNaira', 'Not yet requested') + st('Held back', 'heldNaira', 'Refunds on paid-out sales') + st('Payout requested', 'requestedNaira', 'Waiting for Study Arena') + st('Paid out', 'paidNaira', 'Sent to your bank') + st('Gross sales', 'grossNaira', 'Before fees') + st('Study Arena fee', 'platformFeeNaira', 'Commission') + st('Refunded', 'refundedNaira', 'Returned to learners') + '</div>' +
-      (bl.commissionDueNaira > 0 ? '<div class="a3-note warn" style="margin-top:14px">You owe Study Arena ' + naira(bl.commissionDueNaira) + ' commission on bank transfers you received directly. It is taken from your next payout, or pay it from your centre Earnings tab.</div>' : '') +
+      '<div class="a3-grid c4" style="margin-top:16px">' + st('Withdrawable', 'withdrawableNaira', 'Available minus holds') + st('Available', 'availableNaira', 'Not yet requested') + st('Held back', 'heldNaira', 'Refunds on paid-out sales') + st('Payout requested', 'requestedNaira', 'Waiting for ChangeX Arena') + st('Paid out', 'paidNaira', 'Sent to your bank') + st('Gross sales', 'grossNaira', 'Before fees') + st('ChangeX Arena fee', 'platformFeeNaira', 'Commission') + st('Refunded', 'refundedNaira', 'Returned to learners') + '</div>' +
+      (bl.commissionDueNaira > 0 ? '<div class="a3-note warn" style="margin-top:14px">You owe ChangeX Arena ' + naira(bl.commissionDueNaira) + ' commission on bank transfers you received directly. It is taken from your next payout, or pay it from your centre Earnings tab.</div>' : '') +
       (bl.heldNaira > 0 ? '<div class="a3-note warn" style="margin-top:14px">' + naira(bl.heldNaira) + ' is held back from your next payout because learners were refunded for sales that were already paid to you.</div>' : '') +
       '<div class="a3-card" style="margin-top:16px"><h3 class="a3-h2">Your earnings by month</h3>' + chart(d.months.map(function (m) { return { month: m.month, v: m.naira }; }), [{ k: 'v', c: 'bar', l: 'Your share' }]) + '</div>' +
       '<div class="a3-card" style="margin-top:16px"><h3 class="a3-h2">Transactions</h3>' + (d.rows.length ? '<div class="a3-tablewrap"><table class="a3-table"><thead><tr><th>Date</th><th>Item</th><th>Learner</th><th class="r">Gross</th><th class="r">Fee</th><th class="r">Your share</th><th>Status</th></tr></thead><tbody>' +
@@ -395,7 +395,7 @@
      PLATFORM REVENUE (SUPER_ADMIN)
   ============================================================================ */
   var RV = { tab: 'overview', days: 30, data: null, rf: 'REQUESTED' };
-  function openRevenue() { if (!isAdmin()) { toast('Only the Study Arena admin can open this.', 'err'); return; } openScreen('revenue'); paintRevenueShell(); }
+  function openRevenue() { if (!isAdmin()) { toast('Only the ChangeX Arena admin can open this.', 'err'); return; } openScreen('revenue'); paintRevenueShell(); }
   function paintRevenueShell() {
     var b = bodyOf('revenue');
     b.innerHTML = '<div class="a3-tabs" role="tablist" style="margin-bottom:16px">' + [['overview', 'Overview'], ['refunds', 'Refunds'], ['reviews', 'Reviews'], ['health', 'Payment health']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (RV.tab === t[0]) + '" class="' + (RV.tab === t[0] ? 'on' : '') + '" data-a3-act="rvtab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div id="a3-rvb"></div>';
@@ -459,7 +459,7 @@
     $$('.tab', nav).forEach(function (b) { var t = b.textContent.trim(); b.title = t; b.setAttribute('aria-label', t); });
     // brand + collapse
     var brand = document.createElement('div'); brand.className = 'a3-brand';
-    brand.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" data-a3-act="nav"><defs><linearGradient id="a3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5149F6"/><stop offset="1" stop-color="#916BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#a3g)"/><path d="M21.5 11.2c-1-1.3-2.7-2-4.6-2-2.6 0-4.4 1.3-4.4 3.3 0 4.6 8.1 2.4 8.1 7 0 2.2-2 3.5-4.7 3.5-2 0-3.8-.8-4.9-2.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><b>Study Arena</b><button class="a3-collapse" type="button" data-a3-act="nav" aria-label="Collapse sidebar">' + I.collapse + '</button>';
+    brand.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" data-a3-act="nav"><defs><linearGradient id="a3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5149F6"/><stop offset="1" stop-color="#916BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#a3g)"/><path d="M21.5 11.2c-1-1.3-2.7-2-4.6-2-2.6 0-4.4 1.3-4.4 3.3 0 4.6 8.1 2.4 8.1 7 0 2.2-2 3.5-4.7 3.5-2 0-3.8-.8-4.9-2.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><b>ChangeX Arena</b><button class="a3-collapse" type="button" data-a3-act="nav" aria-label="Collapse sidebar">' + I.collapse + '</button>';
     nav.insertBefore(brand, nav.firstChild);
     // Rankings tab exists in the app but not in the bar
     if (!$('.tab[data-tab="board"]', nav)) { var rk = document.createElement('button'); rk.type = 'button'; rk.className = 'tab'; rk.dataset.tab = 'board'; rk.title = 'Rankings'; rk.setAttribute('aria-label', 'Rankings'); rk.innerHTML = I.rank + 'Rankings'; nav.appendChild(rk); }
