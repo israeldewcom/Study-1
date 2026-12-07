@@ -1,9 +1,9 @@
 /* ==========================================================================================================
-   Study Arena Calls (calls.js)
+   ChangeX Arena Calls (calls.js)
    WhatsApp / Google Meet style group video and voice calls: ringing, everyone sees and hears everyone,
    chat, emoji reactions, raise hand, screen share, host controls, push notifications for incoming calls.
 
-   Media goes phone to phone (WebRTC). The Study Arena server only introduces people (signalling on /ws/call),
+   Media goes phone to phone (WebRTC). The ChangeX Arena server only introduces people (signalling on /ws/call),
    carries the chat and rings phones (web push / Android push). Needs the app bridge window.SAC that
    index.html provides: { api, toast, base, user, shareUrl }.
 ========================================================================================================== */
@@ -768,7 +768,7 @@
   });
   function invite() {
     const call = C.call; if (!call) return; const url = `${(SAC().shareUrl || location.origin)}/?meet=${call.code.replace(/-/g, '')}`;
-    const text = `Join my Study Arena call: ${call.title}\nCode: ${call.code}\n${url}`;
+    const text = `Join my ChangeX Arena call: ${call.title}\nCode: ${call.code}\n${url}`;
     ask({ title: 'Invite people', body: `Share this code or link. Up to ${C.maxPeers} people can be in the call.`, code: call.code, buttons: [
       { label: 'Share on WhatsApp', icon: I.chat, fn: () => (window.waOpen ? window.waOpen(text, false) : window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')) },
       { label: 'Share on WhatsApp Business', icon: I.chat, fn: () => (window.waOpen ? window.waOpen(text, true) : window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')) },
@@ -808,7 +808,7 @@
     if (C.mode !== 'idle' || C.incomingId === call.id) return;
     build(); C.incomingId = call.id; C.mode = 'incoming'; C.call = call;
     const kind = call.video ? 'video' : 'voice';
-    $('#saIn').innerHTML = `<div class="sa-who" style="margin-top:6vh">${avatar(call.hostName)}<h2>${esc(call.hostName)}</h2><p>Study Arena ${kind} call</p><small>${esc(call.className || call.centreName || '')}</small></div>
+    $('#saIn').innerHTML = `<div class="sa-who" style="margin-top:6vh">${avatar(call.hostName)}<h2>${esc(call.hostName)}</h2><p>ChangeX Arena ${kind} call</p><small>${esc(call.className || call.centreName || '')}</small></div>
       <div class="sa-acts"><div class="sa-act"><button class="sa-round red" id="inNo" aria-label="Decline">${I.end}</button>Decline</div><div class="sa-act"><button class="sa-round green" id="inYes" aria-label="Answer">${call.video ? I.cam : I.phone}</button>Answer</div></div>`;
     scr('saIn'); tone('in'); showPill(false);
     $('#inNo').onclick = async () => { stopTone(); C.mode = 'idle'; hideRoot(); try { await api('/' + call.id + '/decline', { method: 'POST' }); } catch (_) {} handled.add(call.id); };
@@ -1008,7 +1008,7 @@
     try {
       let perm = await P.checkPermissions(); if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await P.requestPermissions();
       if (perm.receive !== 'granted') return false;
-      try { await P.createChannel({ id: 'calls', name: 'Calls', description: 'Incoming Study Arena calls', importance: 5, visibility: 1, vibration: true, lights: true }); } catch (_) {}
+      try { await P.createChannel({ id: 'calls', name: 'Calls', description: 'Incoming ChangeX Arena calls', importance: 5, visibility: 1, vibration: true, lights: true }); } catch (_) {}
       P.addListener('registration', (t) => { api('/devices', { method: 'POST', body: { kind: 'fcm', token: t.value, platform: 'android' } }).catch(() => {}); });
       P.addListener('pushNotificationReceived', () => pollNow());
       P.addListener('pushNotificationActionPerformed', (a) => { const id = a && a.notification && a.notification.data && a.notification.data.callId; if (id) openFromPush(id); });
@@ -1017,7 +1017,7 @@
   }
   async function enableNotifications() {
     try {
-      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { const ok = await registerNative(); if (!ok) toast('Allow notifications for Study Arena in your phone settings.'); return ok; }
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { const ok = await registerNative(); if (!ok) toast('Allow notifications for ChangeX Arena in your phone settings.'); return ok; }
       if (!('Notification' in window)) { toast('This browser cannot show call notifications.'); return false; }
       const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (p !== 'granted') { toast('Notifications are blocked. Turn them on in your browser settings to get call alerts.'); return false; }
@@ -1032,7 +1032,7 @@
     if (Notification.permission === 'granted') { registerWeb().catch(() => {}); return; }
     if (Notification.permission === 'denied') return;
     const n = $('#saNotif'); if (!n) return;
-    n.innerHTML = `<div style="flex:1"><b>Get a ring when someone calls</b><span>Turn on notifications so your phone alerts you, even when Study Arena is closed.</span></div><button id="cnOn">Turn on</button><button class="x" id="cnNo" aria-label="Not now">✕</button>`;
+    n.innerHTML = `<div style="flex:1"><b>Get a ring when someone calls</b><span>Turn on notifications so your phone alerts you, even when ChangeX Arena is closed.</span></div><button id="cnOn">Turn on</button><button class="x" id="cnNo" aria-label="Not now">✕</button>`;
     n.classList.add('on');
     $('#cnOn').onclick = async () => { n.classList.remove('on'); await enableNotifications(); };
     $('#cnNo').onclick = () => { n.classList.remove('on'); LSset('sa_cn_off', Date.now() + 7 * 86400000); };
