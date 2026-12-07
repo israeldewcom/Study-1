@@ -1,7 +1,7 @@
 {
   "id": "/studyarena-v2.html",
-  "name": "Study Arena",
-  "short_name": "Study Arena",
+  "name": "ChangeX Arena",
+  "short_name": "ChangeX Arena",
   "description": "Practise WAEC, JAMB, IELTS, civil service tests and job interviews with an AI tutor. 50 questions free.",
   "start_url": "/studyarena-v2.html?source=pwa",
   "scope": "/",
