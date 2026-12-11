@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API check</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0d1020;color:#e8eaf6;margin:0;padding:16px;line-height:1.4}
+h1{font-size:20px;margin:0 0 4px}p{color:#9aa3c7;font-size:14px;margin:0 0 14px}
+.row{background:#171b33;border-radius:12px;padding:12px;margin:10px 0;word-break:break-all}
+.ok{color:#4ade80}.bad{color:#f87171}.wait{color:#fbbf24}b{display:block;margin-bottom:4px}
+button{background:#5149f6;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;width:100%;margin-top:6px}
+small{color:#9aa3c7}
+</style></head><body>
+<h1>API check</h1>
+<p>Runs from this website, the same way the app does. Tap the button, wait up to a minute, then screenshot the result.</p>
+<button id="go">Run the check</button>
+<div id="out"></div>
+<script>
+var W='https://schoolflow-api.israeldewa1.workers.dev';
+var R='https://school-lwoa.onrender.com';
+var TESTS=[
+ ['Worker: /health', W+'/health', {}],
+ ['Worker: API route (no login, any answer is fine)', W+'/api/v1/auth/me', {}],
+ ['Worker: API route with login header (extra CORS check)', W+'/api/v1/auth/me', {headers:{Authorization:'Bearer test','Content-Type':'application/json'}}],
+ ['Render direct: /health', R+'/health', {}]
+];
+function run(){
+  var out=document.getElementById('out'); out.innerHTML='';
+  document.getElementById('go').disabled=true;
+  var i=0;
+  (function next(){
+    if(i>=TESTS.length){document.getElementById('go').disabled=false;
+      out.insertAdjacentHTML('beforeend','<div class="row"><b>Page origin</b>'+location.origin+'</div>');return;}
+    var t=TESTS[i++]; var d=document.createElement('div'); d.className='row';
+    d.innerHTML='<b>'+t[0]+'</b><span class="wait">running...</span><br><small>'+t[1]+'</small>'; out.appendChild(d);
+    var st=Date.now(), ctl=new AbortController(), to=setTimeout(function(){ctl.abort()},45000);
+    var o=Object.assign({cache:'no-store',signal:ctl.signal},t[2]);
+    fetch(t[1],o).then(function(r){
+      clearTimeout(to); var ms=Date.now()-st;
+      return r.text().then(function(x){
+        d.querySelector('span').className='ok';
+        d.querySelector('span').textContent='Reached it. HTTP '+r.status+' in '+ms+' ms. '+x.slice(0,120);
+      });
+    }).catch(function(e){
+      clearTimeout(to); var ms=Date.now()-st;
+      var sp=d.querySelector('span'); sp.className='bad';
+      sp.textContent=(e&&e.name==='AbortError'?'No answer after 45 s (too slow).':'Blocked or failed after '+ms+' ms: '+(e&&e.message||e));
+    }).then(next);
+  })();
+}
+document.getElementById('go').onclick=run;
+</script></body></html>
