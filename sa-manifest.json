@@ -1,9 +1,9 @@
 {
-  "id": "/studyarena-v2.html",
-  "name": "ChangeX Arena",
-  "short_name": "ChangeX Arena",
+  "id": "/",
+  "name": "Study Arena",
+  "short_name": "Study Arena",
   "description": "Practise WAEC, JAMB, IELTS, civil service tests and job interviews with an AI tutor. 50 questions free.",
-  "start_url": "/studyarena-v2.html?source=pwa",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": [
@@ -43,7 +43,7 @@
     {
       "name": "New quiz",
       "short_name": "Quiz",
-      "url": "/studyarena-v2.html?source=shortcut#practice",
+      "url": "/?source=shortcut#practice",
       "icons": [
         {
           "src": "icon-192-1.png",
@@ -54,7 +54,7 @@
     {
       "name": "Ask the tutor",
       "short_name": "Tutor",
-      "url": "/studyarena-v2.html?source=shortcut#tutor",
+      "url": "/?source=shortcut#tutor",
       "icons": [
         {
           "src": "icon-192-1.png",
@@ -65,7 +65,7 @@
     {
       "name": "Leaderboard",
       "short_name": "Ranking",
-      "url": "/studyarena-v2.html?source=shortcut#board",
+      "url": "/?source=shortcut#board",
       "icons": [
         {
           "src": "icon-192-1.png",
