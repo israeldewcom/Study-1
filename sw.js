@@ -1,141 +1,54 @@
-/* SchoolFlow service worker
- * - App shell precache (works offline from the 2nd visit onward)
- * - CDN assets (Bootstrap, icons, fonts, Chart.js): stale-while-revalidate
- * - API GET requests: network-first, fall back to last saved copy (max 7 days)
- * - Navigations: network-first with offline fallback
- * Bump VERSION on every release so users get the update prompt.
- */
-const VERSION = 'v1.2.1';
-const SHELL = 'sf-shell-' + VERSION;
-const STATIC = 'sf-static-' + VERSION;
-const API = 'sf-api-' + VERSION;
-const ALL = [SHELL, STATIC, API];
+/* ChangeX Arena service worker.
+   Change VERSION on every release so installed apps pick up the new files. */
+const VERSION = 'sa-v15';
+const SHELL = ['./', './index.html', './sa-manifest.json', './arena3.css', './arena3.js', './calls.js', './icon-192-1.png', './icon-512-1.png', './favicon-32.png'];
 
-const SHELL_URLS = [
-  './', './index.html', './offline.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './sf-live.js'
-];
-const CDN_PRECACHE = [
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-  'https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap'
-];
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-const API_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-const API_TIMEOUT_MS = 8000;
-const NAV_TIMEOUT_MS = 4000;
-
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const shell = await caches.open(SHELL);
-    await Promise.allSettled(SHELL_URLS.map((u) => shell.add(new Request(u, { cache: 'reload' }))));
-    const st = await caches.open(STATIC);
-    await Promise.allSettled(CDN_PRECACHE.map((u) => st.add(u)));
-    // No skipWaiting here: the page shows "Update available" and asks first.
-  })());
+self.addEventListener('install', (e) => {
+  // Do not skipWaiting here: the page asks for it, so nobody loses a quiz in progress.
+  // One missing file must not cancel the whole precache (addAll is all-or-nothing), so each file is added on its own.
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('sf-') && !ALL.includes(k)).map((k) => caches.delete(k)));
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (_) {} }
+self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('sa-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('message', (event) => {
-  const d = event.data || {};
-  if (d.type === 'SKIP_WAITING') self.skipWaiting();
-  else if (d.type === 'CLEAR_API_CACHE') event.waitUntil(caches.delete(API));
-  else if (d.type === 'CACHE_URLS' && Array.isArray(d.urls)) {
-    event.waitUntil((async () => {
-      const st = await caches.open(STATIC);
-      await Promise.allSettled(d.urls.filter((u) => {
-        try { return CDN_HOSTS.includes(new URL(u).hostname); } catch (_) { return false; }
-      }).map(async (u) => { if (!(await st.match(u))) await st.add(u); }));
-    })());
-  }
-});
-
-const withTimeout = (p, ms) => new Promise((res, rej) => {
-  const t = setTimeout(() => rej(new Error('timeout')), ms);
-  p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
-});
-
-async function navigationHandler(event) {
+async function networkFirst(req) {
+  const cache = await caches.open(VERSION);
   try {
-    const preload = event.preloadResponse ? await event.preloadResponse : null;
-    const resp = preload || await withTimeout(fetch(event.request), NAV_TIMEOUT_MS);
-    if (resp && resp.ok) {
-      const c = await caches.open(SHELL);
-      c.put('./index.html', resp.clone()).catch(() => {});
-    }
-    return resp;
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 9000); // slow network: show the saved copy instead of waiting
+    const res = await fetch(req, { signal: ctl.signal });
+    clearTimeout(t);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
   } catch (_) {
-    const c = await caches.open(SHELL);
-    return (await c.match('./index.html')) || (await c.match('./')) || (await c.match('./offline.html')) || Response.error();
+    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html')) || (await cache.match('./')) ||
+      new Response('You are offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
 }
 
-async function staleWhileRevalidate(request) {
-  const c = await caches.open(STATIC);
-  const cached = await c.match(request);
-  const net = fetch(request).then((r) => { if (r && (r.ok || r.type === 'opaque')) c.put(request, r.clone()).catch(() => {}); return r; }).catch(() => null);
-  return cached || (await net) || Response.error();
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(VERSION);
+  const hit = await cache.match(req);
+  const refresh = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; }).catch(() => hit);
+  return hit || refresh;
 }
 
-async function apiHandler(request) {
-  const c = await caches.open(API);
-  try {
-    const resp = await withTimeout(fetch(request), API_TIMEOUT_MS);
-    if (resp && resp.status === 200) {
-      const headers = new Headers(resp.headers);
-      headers.set('X-SW-Cached-At', String(Date.now()));
-      const body = await resp.clone().blob();
-      c.put(request.url, new Response(body, { status: 200, statusText: 'OK', headers })).catch(() => {});
-    }
-    return resp;
-  } catch (err) {
-    const hit = await c.match(request.url);
-    if (hit) {
-      const at = Number(hit.headers.get('X-SW-Cached-At') || 0);
-      if (!at || Date.now() - at < API_MAX_AGE_MS) {
-        const headers = new Headers(hit.headers);
-        headers.set('X-SW-From-Cache', '1');
-        return new Response(await hit.blob(), { status: 200, statusText: 'OK', headers });
-      }
-    }
-    return new Response(JSON.stringify({ success: false, offline: true, message: 'You are offline and this data has not been saved yet.' }),
-      { status: 503, headers: { 'Content-Type': 'application/json', 'X-SW-Offline': '1' } });
-  }
-}
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  if (req.mode === 'navigate' && url.origin === location.origin) {
-    event.respondWith(navigationHandler(event));
+  if (url.origin !== self.location.origin) {
+    // Fonts are cached; everything else (the API!) goes straight to the network and is never stored.
+    if (/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)) e.respondWith(staleWhileRevalidate(req));
     return;
   }
-  if (CDN_HOSTS.includes(url.hostname)) {
-    event.respondWith(staleWhileRevalidate(req));
-    return;
-  }
-  if (url.pathname.includes('/api/v1/')) {
-    if (url.pathname.includes('/auth/')) return;          // never cache auth
-    event.respondWith(apiHandler(req));
-    return;
-  }
-  if (url.origin === location.origin) {
-    event.respondWith((async () => {
-      const c = await caches.open(SHELL);
-      const hit = await c.match(req);
-      const net = fetch(req).then((r) => { if (r && r.ok) c.put(req, r.clone()).catch(() => {}); return r; }).catch(() => null);
-      return hit || (await net) || Response.error();
-    })());
-  }
+  if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
+  e.respondWith(staleWhileRevalidate(req));
 });
