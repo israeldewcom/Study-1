@@ -10,6 +10,7 @@ button{background:#5149f6;color:#fff;border:0;border-radius:10px;padding:12px 18
 small{color:#9aa3c7}
 </style></head><body>
 <h1>API check</h1>
+<div class="row"><b>Build: changex-2</b><span id="here"></span><br><small>If this line is missing you are looking at an old copy.</small></div>
 <p>Runs from this website, the same way the app does. Tap the button, wait up to a minute, then screenshot the result.</p>
 <button id="go">Run the check</button>
 <div id="out"></div>
@@ -46,5 +47,6 @@ function run(){
     }).then(next);
   })();
 }
+document.getElementById('here').textContent='Running from '+location.href;
 document.getElementById('go').onclick=run;
 </script></body></html>
