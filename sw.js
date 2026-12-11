@@ -1,6 +1,6 @@
 /* ChangeX Arena service worker.
    Change VERSION on every release so installed apps pick up the new files. */
-const VERSION = 'sa-v13';
+const VERSION = 'sa-v14';
 const SHELL = ['./', './index.html', './sa-manifest.json', './arena3.css', './arena3.js', './calls.js', './icon-192-1.png', './icon-512-1.png', './favicon-32.png'];
 
 self.addEventListener('install', (e) => {
