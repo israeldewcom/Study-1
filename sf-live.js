@@ -1,6 +1,6 @@
 /* ==========================================================================================================
    SchoolFlow Live Classes room (sf-live.js)
-   Study Arena's own classroom, used by SchoolFlow. One teacher, hundreds of learners (up to 500 per room, tested
+   ChangeX Arena's own classroom, used by SchoolFlow. One teacher, hundreds of learners (up to 500 per room, tested
    with 380). The teacher sends one stream to the server and the server copies it to everyone, so nothing needs open
    UDP ports or a TURN server. Learners are muted until the teacher gives them the stage. Audio-only mode uses about
    11 MB an hour. A shared whiteboard sends tiny stroke messages instead of video.
@@ -124,7 +124,7 @@ st.textContent = `
 `;
 document.head.appendChild(st);
 
-/* ---------- the classroom (from Study Arena Live) ---------- */
+/* ---------- the classroom (from ChangeX Arena Live) ---------- */
 const LV = { on: false };
 const LV_SEG = 2000;
 const LV_TIERS = {
@@ -164,7 +164,8 @@ const lvPick = list => list.find(t => { try { return MediaRecorder.isTypeSupport
 async function lvOpen(d, title) {
   if (LV.on) lvTeardown();
   if (!lvOk()) return toast('Your browser cannot join live classes. Please open SchoolFlow in Chrome.', 'err');
-  const wsUrl = d.wsUrl || (new URL(curBase()).origin.replace(/^http/, 'ws') + (d.wsPath || '/ws/live'));
+  const wsOrigin = new URL(curBase()).origin.replace(/^http/, 'ws');
+  const wsUrl = d.wsUrl ? String(d.wsUrl).replace(/^wss?:\/\/[^\/]*onrender\.com/i, wsOrigin) : (wsOrigin + (d.wsPath || '/ws/live'));
   Object.assign(LV, {
     on: true, id: d.liveId, title: title || d.title || 'Live class', ticket: d.ticket, ticketAt: Date.now(), wsUrl, host: !!d.host, mode: d.mode || 'VIDEO', you: { host: !!d.host },
     ws: null, retry: 0, leaving: false, epoch: 0, stage: '', stageName: '', pub: { a: false, v: false, q: 'low' }, view: 'cam', count: 1, hands: 0, members: [], strokes: [],
